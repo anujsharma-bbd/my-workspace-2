@@ -2,15 +2,133 @@
 @use 'bootstrap/scss/bootstrap';
 
 html {
+  color-scheme: light;
   @include mat.theme((
     color: (
-      theme-type: light,
+      theme-type: color-scheme,
       primary: mat.$azure-palette,
       tertiary: mat.$blue-palette,
     ),
     typography: Roboto,
     density: 0,
   ));
+
+  --app-bg: #f4f6f9;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f8fafc;
+  --app-surface-hover: #f1f5f9;
+  --app-border: #e2e8f0;
+  --app-text: #0f172a;
+  --app-text-secondary: #334155;
+  --app-text-muted: #64748b;
+  --app-header-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  --app-footer-bg: linear-gradient(135deg, #0b1220 0%, #172554 100%);
+  --app-promo-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  --app-brand-accent: #38bdf8;
+  --app-accent: #1d4ed8;
+  --app-accent-contrast: #ffffff;
+  --app-accent-soft: #eff6ff;
+  --app-accent-border: #93c5fd;
+  --app-warn-bg: #fffbeb;
+  --app-warn-border: #fde68a;
+  --app-badge-bg: #e2e8f0;
+  --app-badge-text: #475569;
+  --bs-primary: #1d4ed8;
+  --bs-primary-rgb: 29, 78, 216;
+  --bs-link-color: #1d4ed8;
+  --bs-link-hover-color: #1e40af;
+}
+
+html[data-app-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #0b1120;
+  --app-surface: #131c31;
+  --app-surface-muted: #1b2742;
+  --app-surface-hover: #243354;
+  --app-border: #2a3a5c;
+  --app-text: #f1f5f9;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
+  --app-header-bg: linear-gradient(135deg, #020617 0%, #172554 100%);
+  --app-footer-bg: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+  --app-promo-bg: linear-gradient(135deg, #172554 0%, #0369a1 100%);
+  --app-brand-accent: #38bdf8;
+  --app-accent: #38bdf8;
+  --app-accent-contrast: #0f172a;
+  --app-accent-soft: rgba(56, 189, 248, 0.16);
+  --app-accent-border: rgba(56, 189, 248, 0.5);
+  --app-warn-bg: rgba(245, 158, 11, 0.14);
+  --app-warn-border: rgba(245, 158, 11, 0.4);
+  --app-badge-bg: #243354;
+  --app-badge-text: #cbd5e1;
+  --bs-body-bg: #0b1120;
+  --bs-body-color: #f1f5f9;
+  --bs-tertiary-bg: #1b2742;
+  --bs-border-color: #2a3a5c;
+  --bs-primary: #38bdf8;
+  --bs-primary-rgb: 56, 189, 248;
+  --bs-link-color: #38bdf8;
+  --bs-link-hover-color: #7dd3fc;
+}
+
+html[data-app-theme='emerald'] {
+  color-scheme: light;
+  --app-bg: #f2f7f5;
+  --app-surface: #ffffff;
+  --app-surface-muted: #f0fdf7;
+  --app-surface-hover: #e6f7f0;
+  --app-border: #d1e7dd;
+  --app-text: #0f2922;
+  --app-text-secondary: #1f4b3f;
+  --app-text-muted: #4b7064;
+  --app-header-bg: linear-gradient(135deg, #052e2b 0%, #0f766e 100%);
+  --app-footer-bg: linear-gradient(135deg, #042422 0%, #115e59 100%);
+  --app-promo-bg: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+  --app-brand-accent: #34d399;
+  --app-accent: #059669;
+  --app-accent-contrast: #ffffff;
+  --app-accent-soft: #ecfdf5;
+  --app-accent-border: #6ee7b7;
+  --app-warn-bg: #fffbeb;
+  --app-warn-border: #fde68a;
+  --app-badge-bg: #d1fae5;
+  --app-badge-text: #065f46;
+  --bs-primary: #059669;
+  --bs-primary-rgb: 5, 150, 105;
+  --bs-link-color: #059669;
+  --bs-link-hover-color: #047857;
+}
+
+html[data-app-theme='sunset'] {
+  color-scheme: dark;
+  --app-bg: #141019;
+  --app-surface: #1e1827;
+  --app-surface-muted: #282034;
+  --app-surface-hover: #332942;
+  --app-border: #3d314f;
+  --app-text: #faf5ff;
+  --app-text-secondary: #e2d9ec;
+  --app-text-muted: #a799ba;
+  --app-header-bg: linear-gradient(135deg, #1f112a 0%, #9a3412 100%);
+  --app-footer-bg: linear-gradient(135deg, #160c1f 0%, #451a03 100%);
+  --app-promo-bg: linear-gradient(135deg, #581c87 0%, #c2410c 100%);
+  --app-brand-accent: #fbbf24;
+  --app-accent: #f59e0b;
+  --app-accent-contrast: #0f172a;
+  --app-accent-soft: rgba(245, 158, 11, 0.16);
+  --app-accent-border: rgba(251, 191, 36, 0.48);
+  --app-warn-bg: rgba(245, 158, 11, 0.16);
+  --app-warn-border: rgba(251, 191, 36, 0.42);
+  --app-badge-bg: #332942;
+  --app-badge-text: #e2d9ec;
+  --bs-body-bg: #141019;
+  --bs-body-color: #faf5ff;
+  --bs-tertiary-bg: #282034;
+  --bs-border-color: #3d314f;
+  --bs-primary: #f59e0b;
+  --bs-primary-rgb: 245, 158, 11;
+  --bs-link-color: #fbbf24;
+  --bs-link-hover-color: #fcd34d;
 }
 
 html,
@@ -18,7 +136,32 @@ body {
   height: 100%;
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
-  background-color: #f4f6f9;
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  border-color: var(--app-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-hover-bg: var(--app-accent);
+  --bs-btn-hover-border-color: var(--app-accent);
+  --bs-btn-active-bg: var(--app-accent);
+  --bs-btn-active-border-color: var(--app-accent);
+}
+
+html[data-app-theme='dark'] .btn-primary,
+html[data-app-theme='sunset'] .btn-primary {
+  --bs-btn-color: #0f172a;
+  --bs-btn-hover-color: #0f172a;
+  --bs-btn-active-color: #0f172a;
 }
 
 .mat-mdc-button-base,
@@ -27,5 +170,53 @@ body {
 .mat-mdc-raised-button {
   padding-left: 18px !important;
   padding-right: 18px !important;
+}
+
+.theme-menu-swatch {
+  width: 16px;
+  height: 16px;
+}
+
+.ecommerce-footer {
+  background: var(--app-footer-bg);
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.footer-heading {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.footer-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 500;
+}
+
+.footer-link,
+.footer-link-btn {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--app-brand-accent);
+  }
+}
+
+.footer-contact-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--app-brand-accent);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 

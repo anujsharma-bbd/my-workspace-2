@@ -1,8 +1,8 @@
 <div>
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-    <div>
-      <h1 class="h3 fw-bold mb-1">Camera Catalog</h1>
-      <p class="text-muted mb-0">
+  <div class="catalog-header d-flex align-items-center justify-content-between gap-3 mb-4">
+    <div class="flex-shrink-0">
+      <h1 class="h3 fw-bold mb-1 text-nowrap">Camera Catalog</h1>
+      <p class="text-muted small mb-0 text-nowrap">
         Showing {{ products().length }} of {{ totalProducts().length }} cameras
         @if (hasActiveFilters()) {
           <button
@@ -16,18 +16,17 @@
       </p>
     </div>
 
-    <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="catalog-actions d-flex align-items-center gap-2 flex-nowrap">
       <input
         type="search"
-        class="form-control flex-grow-1"
-        style="min-width: 220px; max-width: 280px"
-        placeholder="Search by name, brand, category..."
+        class="form-control catalog-search-input"
+        placeholder="Search cameras..."
         [value]="searchTerm()"
         (input)="onSearch($event)"
       />
       <button
         type="button"
-        class="btn btn-primary d-inline-flex align-items-center gap-2 px-4 py-2 text-nowrap shadow-sm fw-medium"
+        class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 text-nowrap flex-shrink-0 shadow-sm fw-medium"
         (click)="openCreateDialog()"
       >
         <mat-icon style="font-size: 20px; width: 20px; height: 20px">add_a_photo</mat-icon>
@@ -80,7 +79,7 @@
                       <h2 class="h5 fw-bold mb-1">
                         <a
                           [routerLink]="['/product', product.id]"
-                          class="text-dark text-decoration-none product-title-link"
+                          class="text-body text-decoration-none product-title-link"
                         >
                           {{ product.name }}
                         </a>
@@ -105,7 +104,7 @@
                   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
                     <div class="d-flex flex-wrap gap-1">
                       @for (spec of product.specs; track spec) {
-                        <span class="badge rounded-pill text-bg-light border">{{ spec }}</span>
+                        <span class="badge rounded-pill bg-body-tertiary text-body border">{{ spec }}</span>
                       }
                     </div>
 

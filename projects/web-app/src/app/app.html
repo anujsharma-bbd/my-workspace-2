@@ -1,4 +1,5 @@
-﻿<header class="ecommerce-header shadow-sm">
+﻿<div class="d-flex flex-column min-vh-100">
+<header class="ecommerce-header shadow-sm">
   <div class="container-fluid app-shell-container">
     <div class="d-flex align-items-center justify-content-between py-3 gap-3">
       <!-- Brand -->
@@ -54,8 +55,63 @@
         </a>
       </nav>
 
-      <!-- Logged-in User -->
+      <!-- Theme Controls & Logged-in User -->
       <div class="d-flex align-items-center gap-2">
+        <!-- Theme Options Dropdown -->
+        <button
+          mat-button
+          [matMenuTriggerFor]="themeMenu"
+          class="header-action-btn text-white rounded-pill"
+          aria-label="Choose website theme"
+        >
+          <span
+            class="theme-swatch-dot d-inline-block rounded-circle me-1"
+            [style.background]="themeService.activeTheme().accent"
+          ></span>
+          <span class="d-none d-xl-inline fw-medium">{{ themeService.activeTheme().label }}</span>
+          <mat-icon class="ms-1" style="font-size: 18px; width: 18px; height: 18px">palette</mat-icon>
+        </button>
+
+        <mat-menu #themeMenu="matMenu">
+          <div class="px-3 py-2 small fw-semibold text-muted text-uppercase">Theme Options</div>
+          <mat-divider />
+          @for (theme of themeService.themes; track theme.id) {
+            <button mat-menu-item (click)="selectTheme(theme.id)">
+              <span class="d-flex align-items-center justify-content-between gap-3 w-100">
+                <span class="d-flex align-items-center gap-2">
+                  <span
+                    class="theme-menu-swatch d-inline-block rounded-circle"
+                    [style.background]="theme.swatch"
+                    [style.box-shadow]="'inset 0 0 0 3px ' + theme.accent"
+                  ></span>
+                  <span>{{ theme.label }}</span>
+                </span>
+                @if (themeService.activeThemeId() === theme.id) {
+                  <mat-icon class="text-primary m-0" style="font-size: 18px; width: 18px; height: 18px">
+                    check
+                  </mat-icon>
+                }
+              </span>
+            </button>
+          }
+        </mat-menu>
+
+        <!-- Toggle Theme Button -->
+        <button
+          type="button"
+          class="theme-toggle-btn d-inline-flex align-items-center justify-content-center gap-1 rounded-pill text-white"
+          (click)="toggleTheme()"
+          [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+          [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        >
+          <mat-icon style="font-size: 19px; width: 19px; height: 19px">
+            {{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+          <span class="d-none d-lg-inline small fw-medium">
+            {{ themeService.isDark() ? 'Light' : 'Dark' }}
+          </span>
+        </button>
+
         <button
           mat-button
           [matMenuTriggerFor]="userMenu"
@@ -97,7 +153,7 @@
   </div>
 </header>
 
-<main class="min-vh-100 pb-5">
+<main class="flex-grow-1 pb-5">
   <div class="container-fluid app-shell-container py-4">
     <div class="app-three-col-layout">
       <!-- Left Sidebar: Catalog Filters & Store Promises -->
@@ -228,7 +284,7 @@
                     <mat-icon>{{ perk.icon }}</mat-icon>
                   </span>
                   <div class="lh-sm">
-                    <div class="small fw-semibold text-dark">{{ perk.title }}</div>
+                    <div class="small fw-semibold text-body">{{ perk.title }}</div>
                     <div class="x-small text-muted">{{ perk.detail }}</div>
                   </div>
                 </div>
@@ -262,7 +318,7 @@
               </div>
               <div class="col-6">
                 <div class="stat-tile rounded-3 p-2 text-center">
-                  <div class="fs-5 fw-bold text-dark">{{ productService.inventoryStats().totalUnits }}</div>
+                  <div class="fs-5 fw-bold text-body">{{ productService.inventoryStats().totalUnits }}</div>
                   <div class="x-small text-muted">Units in Stock</div>
                 </div>
               </div>
@@ -295,7 +351,7 @@
                     [routerLink]="['/product', item.id]"
                     class="low-stock-item d-flex align-items-center justify-content-between text-decoration-none rounded-2 px-2 py-1"
                   >
-                    <span class="small fw-medium text-dark text-truncate me-2">{{ item.name }}</span>
+                    <span class="small fw-medium text-body text-truncate me-2">{{ item.name }}</span>
                     <span class="badge bg-warning-subtle text-warning-emphasis flex-shrink-0">
                       {{ item.stock }} left
                     </span>
@@ -326,7 +382,7 @@
                     class="top-rated-thumb rounded-2 flex-shrink-0"
                   />
                   <div class="min-w-0 flex-grow-1 lh-sm">
-                    <div class="small fw-semibold text-dark text-truncate">{{ item.name }}</div>
+                    <div class="small fw-semibold text-body text-truncate">{{ item.name }}</div>
                     <div class="x-small text-muted">{{ item.brand }} · ★ {{ item.rating }}</div>
                     <div class="small fw-bold text-primary mt-1">{{ item.price | currency }}</div>
                   </div>
@@ -364,7 +420,7 @@
             <div class="d-flex flex-column gap-2">
               @for (tip of buyingTips; track tip.title) {
                 <div class="buying-tip-item p-2 rounded-2">
-                  <div class="small fw-semibold text-dark">{{ tip.title }}</div>
+                  <div class="small fw-semibold text-body">{{ tip.title }}</div>
                   <div class="x-small text-muted">{{ tip.text }}</div>
                 </div>
               }
@@ -375,3 +431,98 @@
     </div>
   </div>
 </main>
+
+<footer class="ecommerce-footer text-white-50 mt-auto">
+  <div class="container-fluid app-shell-container pt-5 pb-4">
+    <div class="row g-4 pb-4">
+      <!-- Brand & Summary -->
+      <div class="col-12 col-lg-4">
+        <a
+          routerLink="/products"
+          (click)="resetAllFilters()"
+          class="text-decoration-none d-inline-flex align-items-center gap-2 mb-3"
+        >
+          <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-3">
+            <mat-icon>photo_camera</mat-icon>
+          </span>
+          <div class="d-flex flex-column lh-sm">
+            <span class="fw-bold fs-5 text-white">{{ title() }}</span>
+            <span class="brand-tagline text-white-50">Pro Gear &amp; Optics</span>
+          </div>
+        </a>
+        <p class="small mb-3 pe-lg-4">
+          Authorized camera dealer offering flagship mirrorless, DSLR, compact, and cinema gear backed by
+          certified warranty coverage and specialist support.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge footer-pill">Authorized Dealer</span>
+          <span class="badge footer-pill">Insured Express Shipping</span>
+        </div>
+      </div>
+
+      <!-- Shop Categories -->
+      <div class="col-6 col-md-4 col-lg-2">
+        <h3 class="footer-heading text-white mb-3">Shop</h3>
+        <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+          <li>
+            <button type="button" class="footer-link-btn" (click)="selectCategory('All')">
+              All Cameras
+            </button>
+          </li>
+          @for (cat of productService.categoriesWithCount(); track cat.name) {
+            <li>
+              <button type="button" class="footer-link-btn" (click)="selectCategory(cat.name)">
+                {{ cat.name }} Cameras
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <!-- Customer Care -->
+      <div class="col-6 col-md-4 col-lg-3">
+        <h3 class="footer-heading text-white mb-3">Customer Care</h3>
+        <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+          <li><a routerLink="/products" class="footer-link">Shipping &amp; Delivery</a></li>
+          <li><a routerLink="/products" class="footer-link">2-Year Pro Warranty</a></li>
+          <li><a routerLink="/products" class="footer-link">30-Day Field Trial Returns</a></li>
+          <li><a routerLink="/products" class="footer-link">Camera Trade-In Program</a></li>
+          <li><a routerLink="/products" class="footer-link">Sensor Calibration &amp; Repair</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact & Support -->
+      <div class="col-12 col-md-4 col-lg-3">
+        <h3 class="footer-heading text-white mb-3">Contact &amp; Showroom</h3>
+        <ul class="list-unstyled d-flex flex-column gap-2 small mb-0">
+          <li class="d-flex align-items-center gap-2">
+            <mat-icon class="footer-contact-icon">mail</mat-icon>
+            <span>support&#64;camerastore.dev</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <mat-icon class="footer-contact-icon">call</mat-icon>
+            <span>+1 (800) 555-0194</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <mat-icon class="footer-contact-icon">location_on</mat-icon>
+            <span>742 Optics Ave, Studio District</span>
+          </li>
+          <li class="d-flex align-items-center gap-2">
+            <mat-icon class="footer-contact-icon">schedule</mat-icon>
+            <span>Mon–Sat · 9:00 AM – 8:00 PM</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small">
+      <div>&copy; {{ currentYear }} {{ title() }}. All rights reserved.</div>
+      <div class="d-flex flex-wrap gap-3">
+        <a routerLink="/products" class="footer-link">Privacy Policy</a>
+        <a routerLink="/products" class="footer-link">Terms of Service</a>
+        <a routerLink="/products" class="footer-link">Warranty Terms</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</div>

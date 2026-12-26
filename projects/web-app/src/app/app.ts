@@ -7,6 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { CategoryFilter, PriceRangeFilter, ProductService } from './services/product.service';
+import { ThemeId, ThemeService } from './services/theme.service';
 
 @Component({
   imports: [
@@ -27,8 +28,10 @@ import { CategoryFilter, PriceRangeFilter, ProductService } from './services/pro
 export class App {
   private readonly router = inject(Router);
   protected readonly productService = inject(ProductService);
+  protected readonly themeService = inject(ThemeService);
 
   protected readonly title = signal('CameraStore');
+  protected readonly currentYear = new Date().getFullYear();
   protected readonly loggedInUser = signal({
     name: 'Anuj Sharma',
     email: 'anuj.sharma@camerastore.dev',
@@ -87,6 +90,14 @@ export class App {
   protected resetAllFilters(): void {
     this.productService.resetFilters();
     this.navigateToCatalog();
+  }
+
+  protected selectTheme(themeId: ThemeId): void {
+    this.themeService.setTheme(themeId);
+  }
+
+  protected toggleTheme(): void {
+    this.themeService.toggleTheme();
   }
 
   private navigateToCatalog(): void {

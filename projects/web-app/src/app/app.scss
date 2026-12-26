@@ -1,5 +1,8 @@
 ﻿.ecommerce-header {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: var(--app-header-bg);
   min-height: 76px;
 }
 
@@ -40,7 +43,7 @@
 .app-sidebar {
   @media (min-width: 1280px) {
     position: sticky;
-    top: 1.25rem;
+    top: 96px;
   }
 }
 
@@ -59,7 +62,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--app-text-muted);
 }
 
 .sidebar-filter-btn {
@@ -68,50 +71,50 @@
   padding: 0.45rem 0.65rem;
   border-radius: 0.5rem;
   font-size: 0.875rem;
-  color: #334155;
+  color: var(--app-text-secondary);
   transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background: #f1f5f9;
-    color: #0f172a;
+    background: var(--app-surface-hover);
+    color: var(--app-text);
   }
 
   &.active {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: var(--app-accent-soft);
+    color: var(--app-accent);
     font-weight: 600;
 
     .filter-count-badge {
-      background: #1d4ed8;
-      color: #fff;
+      background: var(--app-accent);
+      color: var(--app-accent-contrast);
     }
   }
 }
 
 .filter-count-badge {
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--app-badge-bg);
+  color: var(--app-badge-text);
   font-weight: 600;
 }
 
 .brand-chip {
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  color: #334155;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
   border-radius: 999px;
   padding: 0.25rem 0.65rem;
   font-size: 0.78rem;
   transition: all 0.15s ease;
 
   &:hover {
-    border-color: #93c5fd;
-    background: #f8fafc;
+    border-color: var(--app-accent-border);
+    background: var(--app-surface-muted);
   }
 
   &.active {
-    border-color: #1d4ed8;
-    background: #1d4ed8;
-    color: #fff;
+    border-color: var(--app-accent);
+    background: var(--app-accent);
+    color: var(--app-accent-contrast);
     font-weight: 600;
   }
 }
@@ -119,8 +122,8 @@
 .perk-icon-box {
   width: 32px;
   height: 32px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
 
   mat-icon {
     font-size: 18px;
@@ -130,31 +133,31 @@
 }
 
 .stat-tile {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
 }
 
 .stat-tile-warn {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .low-stock-item {
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: #eef2ff;
+    background: var(--app-accent-soft);
   }
 }
 
 .top-rated-item {
-  border: 1px solid #f1f5f9;
+  border: 1px solid var(--app-border);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
+    background: var(--app-surface-muted);
+    border-color: var(--app-accent-border);
   }
 }
 
@@ -165,18 +168,18 @@
 }
 
 .promo-card {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  background: var(--app-promo-bg);
   border-radius: 0.75rem;
 }
 
 .promo-badge {
-  background: rgba(56, 189, 248, 0.22);
-  color: #7dd3fc;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
   letter-spacing: 0.05em;
 }
 
 .buying-tip-item {
-  background: #f8fafc;
+  background: var(--app-surface-muted);
 }
 
 .x-small {
@@ -187,7 +190,7 @@
   width: 38px;
   height: 38px;
   background: rgba(255, 255, 255, 0.14);
-  color: #38bdf8;
+  color: var(--app-brand-accent);
 }
 
 .brand-tagline {
@@ -210,6 +213,7 @@
   font-weight: 600;
 }
 
+.header-action-btn,
 .user-profile-btn {
   background: rgba(255, 255, 255, 0.12);
   padding-inline: 12px !important;
@@ -219,11 +223,31 @@
   }
 }
 
+.theme-toggle-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.12);
+  height: 36px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.theme-swatch-dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
 .user-avatar {
   width: 28px;
   height: 28px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: #38bdf8;
+  background: var(--app-brand-accent);
   color: #0f172a;
 }
