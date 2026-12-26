@@ -1,0 +1,82 @@
+<div class="container py-4">
+  <div class="mb-3">
+    <a mat-button color="primary" routerLink="/products">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Products
+    </a>
+  </div>
+
+  @if (product(); as item) {
+    <div class="card border-0 shadow-sm overflow-hidden">
+      <div class="card-body p-4 p-md-5">
+        <div class="row g-4 align-items-center">
+          <div class="col-12 col-md-5">
+            <img
+              [src]="item.thumbnail"
+              [alt]="item.name"
+              class="img-fluid rounded-4 w-100 shadow-sm"
+            />
+          </div>
+
+          <div class="col-12 col-md-7">
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <span class="badge bg-primary-subtle text-primary-emphasis">{{ item.brand }}</span>
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ item.category }}</span>
+              <span class="badge bg-warning-subtle text-warning-emphasis">★ {{ item.rating }} / 5</span>
+            </div>
+
+            <h1 class="h2 fw-bold mb-2">{{ item.name }}</h1>
+            <div class="fs-2 fw-bold text-primary mb-3">{{ item.price | currency }}</div>
+
+            <p class="text-muted mb-4">{{ item.description }}</p>
+
+            <h2 class="h6 fw-semibold text-uppercase text-muted mb-2">Key Specifications</h2>
+            <ul class="list-group list-group-flush mb-4">
+              @for (spec of item.specs; track spec) {
+                <li class="list-group-item px-0 d-flex align-items-center gap-2">
+                  <mat-icon color="primary" style="font-size: 18px; width: 18px; height: 18px">
+                    check_circle
+                  </mat-icon>
+                  <span>{{ spec }}</span>
+                </li>
+              }
+            </ul>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 border-top">
+              <div
+                class="fw-medium"
+                [class.text-success]="item.stock > 5"
+                [class.text-warning]="item.stock > 0 && item.stock <= 5"
+                [class.text-danger]="item.stock === 0"
+              >
+                Availability: {{ item.stock > 0 ? item.stock + ' units in stock' : 'Out of stock' }}
+              </div>
+
+              <div class="d-flex gap-2">
+                <button mat-stroked-button color="primary" (click)="openEditDialog(item)">
+                  <mat-icon>edit</mat-icon>
+                  Edit Product
+                </button>
+                <button mat-flat-button color="warn" (click)="openDeleteDialog(item)">
+                  <mat-icon>delete</mat-icon>
+                  Delete Product
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="card border-0 shadow-sm p-5 text-center">
+      <mat-icon class="mx-auto mb-2 text-muted" style="font-size: 48px; width: 48px; height: 48px">
+        search_off
+      </mat-icon>
+      <h2 class="h4 fw-bold">Product Not Found</h2>
+      <p class="text-muted mb-3">The requested camera product does not exist or was deleted.</p>
+      <div>
+        <a mat-flat-button color="primary" routerLink="/products">Return to Catalog</a>
+      </div>
+    </div>
+  }
+</div>

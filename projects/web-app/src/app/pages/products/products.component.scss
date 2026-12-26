@@ -1,0 +1,18 @@
+.product-row-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1.25rem rgba(15, 23, 42, 0.08) !important;
+  }
+}
+
+.product-thumb {
+  max-height: 150px;
+  object-fit: cover;
+}
+
+.product-title-link:hover {
+  color: var(--bs-primary) !important;
+  text-decoration: underline !important;
+}

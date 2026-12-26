@@ -1,0 +1,95 @@
+﻿<header class="ecommerce-header shadow-sm">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between py-3 gap-3">
+      <!-- Brand -->
+      <a routerLink="/products" class="brand-link text-decoration-none d-flex align-items-center gap-2">
+        <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-3">
+          <mat-icon>photo_camera</mat-icon>
+        </span>
+        <div class="d-flex flex-column lh-sm">
+          <span class="fw-bold fs-5 text-white">{{ title() }}</span>
+          <span class="brand-tagline text-white-50">Pro Gear &amp; Optics</span>
+        </div>
+      </a>
+
+      <!-- Navigation Menu -->
+      <nav class="d-none d-md-flex align-items-center gap-1">
+        <a
+          mat-button
+          routerLink="/products"
+          routerLinkActive="active-nav-link"
+          class="nav-item-btn text-white"
+        >
+          <mat-icon>storefront</mat-icon>
+          Products
+        </a>
+
+        <button mat-button [matMenuTriggerFor]="categoriesMenu" class="nav-item-btn text-white">
+          <mat-icon>category</mat-icon>
+          Categories
+          <mat-icon class="ms-1" style="font-size: 18px; width: 18px; height: 18px">expand_more</mat-icon>
+        </button>
+        <mat-menu #categoriesMenu="matMenu">
+          <a mat-menu-item routerLink="/products">Mirrorless Cameras</a>
+          <a mat-menu-item routerLink="/products">DSLR Cameras</a>
+          <a mat-menu-item routerLink="/products">Compact Cameras</a>
+          <a mat-menu-item routerLink="/products">Cinema Cameras</a>
+        </mat-menu>
+
+        <a mat-button routerLink="/products" class="nav-item-btn text-white">
+          <mat-icon>local_offer</mat-icon>
+          Deals
+        </a>
+
+        <a mat-button routerLink="/products" class="nav-item-btn text-white">
+          <mat-icon>support_agent</mat-icon>
+          Support
+        </a>
+      </nav>
+
+      <!-- Logged-in User -->
+      <div class="d-flex align-items-center gap-2">
+        <button
+          mat-button
+          [matMenuTriggerFor]="userMenu"
+          class="user-profile-btn text-white rounded-pill"
+        >
+          <span class="user-avatar d-inline-flex align-items-center justify-content-center rounded-circle me-2">
+            {{ loggedInUser().initials }}
+          </span>
+          <span class="d-none d-sm-inline fw-medium">{{ loggedInUser().name }}</span>
+          <mat-icon class="ms-1" style="font-size: 18px; width: 18px; height: 18px">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <div class="px-3 py-2">
+            <div class="fw-semibold">{{ loggedInUser().name }}</div>
+            <div class="small text-muted">{{ loggedInUser().email }}</div>
+          </div>
+          <mat-divider />
+          <button mat-menu-item>
+            <mat-icon>person</mat-icon>
+            <span>My Profile</span>
+          </button>
+          <button mat-menu-item>
+            <mat-icon>shopping_bag</mat-icon>
+            <span>My Orders</span>
+          </button>
+          <button mat-menu-item>
+            <mat-icon>settings</mat-icon>
+            <span>Account Settings</span>
+          </button>
+          <mat-divider />
+          <button mat-menu-item>
+            <mat-icon color="warn">logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="min-vh-100 pb-5">
+  <router-outlet />
+</main>
