@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -25,26 +25,22 @@ import { DeleteConfirmDialogComponent } from '../../dialogs/delete-confirm-dialo
   styleUrl: './products.component.scss',
 })
 export class ProductsComponent {
-  private readonly productService = inject(ProductService);
+  protected readonly productService = inject(ProductService);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
 
-  readonly searchTerm = signal('');
-  readonly products = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    const all = this.productService.products();
-    if (!term) return all;
-    return all.filter(
-      (p) =>
-        p.name.toLowerCase().includes(term) ||
-        p.brand.toLowerCase().includes(term) ||
-        p.category.toLowerCase().includes(term)
-    );
-  });
+  readonly searchTerm = this.productService.searchTerm;
+  readonly products = this.productService.filteredProducts;
+  readonly totalProducts = this.productService.products;
+  readonly hasActiveFilters = this.productService.hasActiveFilters;
 
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.searchTerm.set(value);
+    this.productService.setSearchTerm(value);
+  }
+
+  clearFilters(): void {
+    this.productService.resetFilters();
   }
 
   openCreateDialog(): void {

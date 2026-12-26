@@ -1,5 +1,15 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { Product } from '../models/product.model';
+
+export type CategoryFilter = Product['category'] | 'All';
+export type PriceRangeFilter = 'all' | 'under-2500' | '2500-4000' | 'over-4000';
+
+export const CAMERA_CATEGORIES: readonly Product['category'][] = [
+  'Mirrorless',
+  'DSLR',
+  'Compact',
+  'Cinema',
+];
 
 function createCameraThumbnail(bgColor: string, accentColor: string, label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
@@ -102,6 +112,120 @@ const INITIAL_PRODUCTS: Product[] = [
 export class ProductService {
   private readonly productsSignal = signal<Product[]>(INITIAL_PRODUCTS);
   readonly products = this.productsSignal.asReadonly();
+
+  readonly searchTerm = signal('');
+  readonly selectedCategory = signal<CategoryFilter>('All');
+  readonly selectedBrand = signal<string>('All');
+  readonly priceRange = signal<PriceRangeFilter>('all');
+  readonly inStockOnly = signal<boolean>(false);
+
+  readonly hasActiveFilters = computed(
+    () =>
+      this.searchTerm().trim().length > 0 ||
+      this.selectedCategory() !== 'All' ||
+      this.selectedBrand() !== 'All' ||
+      this.priceRange() !== 'all' ||
+      this.inStockOnly()
+  );
+
+  readonly filteredProducts = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
+    const category = this.selectedCategory();
+    const brand = this.selectedBrand();
+    const range = this.priceRange();
+    const onlyInStock = this.inStockOnly();
+
+    return this.productsSignal().filter((p) => {
+      if (category !== 'All' && p.category !== category) return false;
+      if (brand !== 'All' && p.brand !== brand) return false;
+      if (onlyInStock && p.stock <= 0) return false;
+
+      if (range === 'under-2500' && p.price >= 2500) return false;
+      if (range === '2500-4000' && (p.price < 2500 || p.price > 4000)) return false;
+      if (range === 'over-4000' && p.price <= 4000) return false;
+
+      if (
+        term &&
+        !p.name.toLowerCase().includes(term) &&
+        !p.brand.toLowerCase().includes(term) &&
+        !p.category.toLowerCase().includes(term)
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  });
+
+  readonly categoriesWithCount = computed(() => {
+    const list = this.productsSignal();
+    return CAMERA_CATEGORIES.map((name) => ({
+      name,
+      count: list.filter((p) => p.category === name).length,
+    }));
+  });
+
+  readonly brandsWithCount = computed(() => {
+    const counts = new Map<string, number>();
+    for (const p of this.productsSignal()) {
+      counts.set(p.brand, (counts.get(p.brand) ?? 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  readonly inventoryStats = computed(() => {
+    const list = this.productsSignal();
+    const totalModels = list.length;
+    const totalUnits = list.reduce((sum, p) => sum + p.stock, 0);
+    const lowStockCount = list.filter((p) => p.stock > 0 && p.stock <= 5).length;
+    const avgRating =
+      totalModels > 0
+        ? Number((list.reduce((sum, p) => sum + p.rating, 0) / totalModels).toFixed(1))
+        : 0;
+    return { totalModels, totalUnits, lowStockCount, avgRating };
+  });
+
+  readonly lowStockProducts = computed(() =>
+    this.productsSignal()
+      .filter((p) => p.stock > 0 && p.stock <= 5)
+      .sort((a, b) => a.stock - b.stock)
+  );
+
+  readonly topRatedProducts = computed(() =>
+    [...this.productsSignal()]
+      .sort((a, b) => b.rating - a.rating || b.price - a.price)
+      .slice(0, 3)
+  );
+
+  setSearchTerm(term: string): void {
+    this.searchTerm.set(term);
+  }
+
+  setCategory(category: CategoryFilter): void {
+    this.selectedCategory.set(category);
+  }
+
+  setBrand(brand: string): void {
+    this.selectedBrand.set(brand);
+  }
+
+  setPriceRange(range: PriceRangeFilter): void {
+    this.priceRange.set(range);
+  }
+
+  toggleInStockOnly(): void {
+    this.inStockOnly.update((v) => !v);
+  }
+
+  resetFilters(): void {
+    this.searchTerm.set('');
+    this.selectedCategory.set('All');
+    this.selectedBrand.set('All');
+    this.priceRange.set('all');
+    this.inStockOnly.set(false);
+  }
 
   getProductById(id: number): Product | undefined {
     return this.productsSignal().find((p) => p.id === id);

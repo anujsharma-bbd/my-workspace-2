@@ -1,8 +1,12 @@
 ﻿<header class="ecommerce-header shadow-sm">
-  <div class="container">
+  <div class="container-fluid app-shell-container">
     <div class="d-flex align-items-center justify-content-between py-3 gap-3">
       <!-- Brand -->
-      <a routerLink="/products" class="brand-link text-decoration-none d-flex align-items-center gap-2">
+      <a
+        routerLink="/products"
+        (click)="resetAllFilters()"
+        class="brand-link text-decoration-none d-flex align-items-center gap-2"
+      >
         <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-3">
           <mat-icon>photo_camera</mat-icon>
         </span>
@@ -18,6 +22,7 @@
           mat-button
           routerLink="/products"
           routerLinkActive="active-nav-link"
+          (click)="resetAllFilters()"
           class="nav-item-btn text-white"
         >
           <mat-icon>storefront</mat-icon>
@@ -30,16 +35,18 @@
           <mat-icon class="ms-1" style="font-size: 18px; width: 18px; height: 18px">expand_more</mat-icon>
         </button>
         <mat-menu #categoriesMenu="matMenu">
-          <a mat-menu-item routerLink="/products">Mirrorless Cameras</a>
-          <a mat-menu-item routerLink="/products">DSLR Cameras</a>
-          <a mat-menu-item routerLink="/products">Compact Cameras</a>
-          <a mat-menu-item routerLink="/products">Cinema Cameras</a>
+          <button mat-menu-item (click)="selectCategory('All')">All Cameras</button>
+          <mat-divider />
+          <button mat-menu-item (click)="selectCategory('Mirrorless')">Mirrorless Cameras</button>
+          <button mat-menu-item (click)="selectCategory('DSLR')">DSLR Cameras</button>
+          <button mat-menu-item (click)="selectCategory('Compact')">Compact Cameras</button>
+          <button mat-menu-item (click)="selectCategory('Cinema')">Cinema Cameras</button>
         </mat-menu>
 
-        <a mat-button routerLink="/products" class="nav-item-btn text-white">
+        <button mat-button (click)="selectPriceRange('under-2500')" class="nav-item-btn text-white">
           <mat-icon>local_offer</mat-icon>
           Deals
-        </a>
+        </button>
 
         <a mat-button routerLink="/products" class="nav-item-btn text-white">
           <mat-icon>support_agent</mat-icon>
@@ -91,5 +98,280 @@
 </header>
 
 <main class="min-vh-100 pb-5">
-  <router-outlet />
+  <div class="container-fluid app-shell-container py-4">
+    <div class="app-three-col-layout">
+      <!-- Left Sidebar: Catalog Filters & Store Promises -->
+      <aside class="app-sidebar app-sidebar-left d-flex flex-column gap-3" aria-label="Catalog filters and perks">
+        <div class="card border-0 shadow-sm sidebar-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <mat-icon class="text-primary sidebar-heading-icon">tune</mat-icon>
+                <h2 class="h6 fw-bold mb-0">Browse &amp; Filter</h2>
+              </div>
+              @if (productService.hasActiveFilters()) {
+                <button
+                  type="button"
+                  class="btn btn-link btn-sm p-0 text-decoration-none fw-medium"
+                  (click)="resetAllFilters()"
+                >
+                  Reset
+                </button>
+              }
+            </div>
+
+            <!-- Categories -->
+            <div class="mb-3">
+              <div class="sidebar-section-label mb-2">Categories</div>
+              <div class="d-flex flex-column gap-1">
+                <button
+                  type="button"
+                  class="sidebar-filter-btn d-flex align-items-center justify-content-between"
+                  [class.active]="productService.selectedCategory() === 'All'"
+                  (click)="selectCategory('All')"
+                >
+                  <span>All Cameras</span>
+                  <span class="badge rounded-pill filter-count-badge">
+                    {{ productService.products().length }}
+                  </span>
+                </button>
+                @for (cat of productService.categoriesWithCount(); track cat.name) {
+                  <button
+                    type="button"
+                    class="sidebar-filter-btn d-flex align-items-center justify-content-between"
+                    [class.active]="productService.selectedCategory() === cat.name"
+                    (click)="selectCategory(cat.name)"
+                  >
+                    <span>{{ cat.name }}</span>
+                    <span class="badge rounded-pill filter-count-badge">{{ cat.count }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <hr class="my-3 opacity-10" />
+
+            <!-- Brands -->
+            <div class="mb-3">
+              <div class="sidebar-section-label mb-2">Brands</div>
+              <div class="d-flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  class="brand-chip"
+                  [class.active]="productService.selectedBrand() === 'All'"
+                  (click)="selectBrand('All')"
+                >
+                  All
+                </button>
+                @for (brand of productService.brandsWithCount(); track brand.name) {
+                  <button
+                    type="button"
+                    class="brand-chip"
+                    [class.active]="productService.selectedBrand() === brand.name"
+                    (click)="selectBrand(brand.name)"
+                  >
+                    {{ brand.name }} ({{ brand.count }})
+                  </button>
+                }
+              </div>
+            </div>
+
+            <hr class="my-3 opacity-10" />
+
+            <!-- Price Range -->
+            <div class="mb-3">
+              <div class="sidebar-section-label mb-2">Price Range</div>
+              <div class="d-flex flex-column gap-1">
+                @for (option of priceOptions; track option.value) {
+                  <button
+                    type="button"
+                    class="sidebar-filter-btn text-start"
+                    [class.active]="productService.priceRange() === option.value"
+                    (click)="selectPriceRange(option.value)"
+                  >
+                    {{ option.label }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <hr class="my-3 opacity-10" />
+
+            <!-- Availability -->
+            <div class="form-check form-switch mb-0">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                id="inStockSwitch"
+                [checked]="productService.inStockOnly()"
+                (change)="toggleInStock()"
+              />
+              <label class="form-check-label small fw-medium" for="inStockSwitch">
+                In-stock models only
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Store Guarantees -->
+        <div class="card border-0 shadow-sm sidebar-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <mat-icon class="text-primary sidebar-heading-icon">workspace_premium</mat-icon>
+              <h2 class="h6 fw-bold mb-0">CameraStore Promise</h2>
+            </div>
+            <div class="d-flex flex-column gap-3">
+              @for (perk of storePerks; track perk.title) {
+                <div class="d-flex align-items-start gap-2">
+                  <span class="perk-icon-box d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0">
+                    <mat-icon>{{ perk.icon }}</mat-icon>
+                  </span>
+                  <div class="lh-sm">
+                    <div class="small fw-semibold text-dark">{{ perk.title }}</div>
+                    <div class="x-small text-muted">{{ perk.detail }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Main Content -->
+      <section class="app-main-content min-w-0">
+        <router-outlet />
+      </section>
+
+      <!-- Right Sidebar: Insights, Top Rated, Promo & Guide -->
+      <aside class="app-sidebar app-sidebar-right d-flex flex-column gap-3" aria-label="Store insights and highlights">
+        <!-- Live Inventory Snapshot -->
+        <div class="card border-0 shadow-sm sidebar-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <mat-icon class="text-primary sidebar-heading-icon">insights</mat-icon>
+              <h2 class="h6 fw-bold mb-0">Catalog Snapshot</h2>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="stat-tile rounded-3 p-2 text-center">
+                  <div class="fs-5 fw-bold text-primary">{{ productService.inventoryStats().totalModels }}</div>
+                  <div class="x-small text-muted">Models</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-tile rounded-3 p-2 text-center">
+                  <div class="fs-5 fw-bold text-dark">{{ productService.inventoryStats().totalUnits }}</div>
+                  <div class="x-small text-muted">Units in Stock</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-tile rounded-3 p-2 text-center">
+                  <div class="fs-5 fw-bold text-warning-emphasis">
+                    ★ {{ productService.inventoryStats().avgRating }}
+                  </div>
+                  <div class="x-small text-muted">Avg Rating</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div
+                  class="stat-tile rounded-3 p-2 text-center"
+                  [class.stat-tile-warn]="productService.inventoryStats().lowStockCount > 0"
+                >
+                  <div class="fs-5 fw-bold text-danger">
+                    {{ productService.inventoryStats().lowStockCount }}
+                  </div>
+                  <div class="x-small text-muted">Low Stock</div>
+                </div>
+              </div>
+            </div>
+
+            @if (productService.lowStockProducts().length > 0) {
+              <div class="sidebar-section-label mb-2">Low Stock Alerts</div>
+              <div class="d-flex flex-column gap-2">
+                @for (item of productService.lowStockProducts(); track item.id) {
+                  <a
+                    [routerLink]="['/product', item.id]"
+                    class="low-stock-item d-flex align-items-center justify-content-between text-decoration-none rounded-2 px-2 py-1"
+                  >
+                    <span class="small fw-medium text-dark text-truncate me-2">{{ item.name }}</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis flex-shrink-0">
+                      {{ item.stock }} left
+                    </span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Top Rated Cameras -->
+        <div class="card border-0 shadow-sm sidebar-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <mat-icon class="text-warning sidebar-heading-icon">star</mat-icon>
+              <h2 class="h6 fw-bold mb-0">Top Rated Cameras</h2>
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+              @for (item of productService.topRatedProducts(); track item.id) {
+                <a
+                  [routerLink]="['/product', item.id]"
+                  class="top-rated-item d-flex align-items-center gap-2 p-2 rounded-3 text-decoration-none"
+                >
+                  <img
+                    [src]="item.thumbnail"
+                    [alt]="item.name"
+                    class="top-rated-thumb rounded-2 flex-shrink-0"
+                  />
+                  <div class="min-w-0 flex-grow-1 lh-sm">
+                    <div class="small fw-semibold text-dark text-truncate">{{ item.name }}</div>
+                    <div class="x-small text-muted">{{ item.brand }} · ★ {{ item.rating }}</div>
+                    <div class="small fw-bold text-primary mt-1">{{ item.price | currency }}</div>
+                  </div>
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro Bundle Promo -->
+        <div class="card border-0 shadow-sm promo-card text-white">
+          <div class="card-body p-3">
+            <span class="badge promo-badge mb-2">PRO BUNDLE</span>
+            <h2 class="h6 fw-bold mb-1">Save 15% on Prime Optics</h2>
+            <p class="x-small text-white-50 mb-3">
+              Pair any mirrorless camera body with pro lenses and get complimentary sensor calibration.
+            </p>
+            <button
+              type="button"
+              class="btn btn-light btn-sm fw-semibold w-100"
+              (click)="selectCategory('Mirrorless')"
+            >
+              Explore Mirrorless Deals
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Buying Guide -->
+        <div class="card border-0 shadow-sm sidebar-card">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <mat-icon class="text-primary sidebar-heading-icon">menu_book</mat-icon>
+              <h2 class="h6 fw-bold mb-0">Quick Buying Guide</h2>
+            </div>
+            <div class="d-flex flex-column gap-2">
+              @for (tip of buyingTips; track tip.title) {
+                <div class="buying-tip-item p-2 rounded-2">
+                  <div class="small fw-semibold text-dark">{{ tip.title }}</div>
+                  <div class="x-small text-muted">{{ tip.text }}</div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
 </main>
