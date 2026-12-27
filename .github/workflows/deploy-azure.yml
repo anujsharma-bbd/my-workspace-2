@@ -1,0 +1,47 @@
+name: Build and deploy Angular SSR to Azure
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install build dependencies
+        run: npm ci
+
+      - name: Build Angular SSR
+        run: npx ng build web-app --configuration production
+
+      - name: Package app and production dependencies
+        run: |
+          mkdir -p deploy/dist
+          cp package.json package-lock.json deploy/
+          cp -R dist/web-app deploy/dist/web-app
+          (
+            cd deploy
+            npm ci --omit=dev
+            zip -qr ../web-app.zip .
+          )
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: camera-web-app
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: web-app.zip
