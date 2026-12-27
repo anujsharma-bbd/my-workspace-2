@@ -89,7 +89,11 @@
             "server": "projects/web-app/src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": [
+                "camera-web-app-cbhgesgrggfkbudu.centralindia-01.azurewebsites.net",
+                "localhost",
+                "127.0.0.1"
+              ]
             },
             "ssr": {
               "entry": "projects/web-app/src/server.ts"
